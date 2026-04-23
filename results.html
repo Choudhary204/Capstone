@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analysis Report — IntegrityAI</title>
+  <meta name="description" content="AI-generated plagiarism analysis report with originality score, flagged sections, and improvement suggestions." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+
+  <style>
+    /* Report header */
+    .report-header-card {
+      background: linear-gradient(135deg, hsla(245,60%,35%,0.35), hsla(195,70%,30%,0.2));
+      border: 1px solid hsla(245,50%,60%,0.25);
+      border-radius: var(--r-xl);
+      padding: 36px 40px;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .report-header-card::before {
+      content: '';
+      position: absolute; top: -60px; right: -60px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, hsla(245,70%,65%,0.15), transparent 70%);
+    }
+
+    .report-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 24px;
+    }
+    @media (max-width: 700px) { .report-meta-grid { grid-template-columns: 1fr 1fr; } }
+
+    .report-meta-item { }
+    .report-meta-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+    .report-meta-value { font-size: 0.875rem; font-weight: 600; color: var(--text-primary); }
+
+    /* Section tabs */
+    .section-nav {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0;
+    }
+    .section-tab {
+      padding: 10px 18px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: all 0.2s;
+      border-radius: var(--r-sm) var(--r-sm) 0 0;
+    }
+    .section-tab:hover { color: var(--text-primary); background: hsla(245,40%,60%,0.06); }
+    .section-tab.active { color: var(--primary-glow); border-bottom-color: var(--primary); background: hsla(245,60%,60%,0.08); }
+
+    /* Sidebar report card */
+    .report-sidebar-card {
+      position: sticky;
+      top: 84px;
+    }
+
+    /* Email sending state */
+    .email-status { font-size: 0.78rem; color: var(--text-muted); margin-top: 8px; min-height: 20px; }
+
+    /* Print watermark */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: #111 !important; font-size: 12pt; }
+      .card { border: 1px solid #ccc !important; background: white !important; box-shadow: none !important; break-inside: avoid; }
+      .report-header-card { background: #f0f0ff !important; }
+      .navbar, footer, .section-nav { display: none !important; }
+      .report-layout { display: block !important; }
+      h1, h2, h3 { color: #111 !important; }
+      p, td, li { color: #333 !important; }
+      .badge { border: 1px solid #999 !important; color: #333 !important; background: transparent !important; }
+      .score-number { color: #111 !important; }
+      .print-header { display: block !important; }
+    }
+    .print-header { display: none; padding: 0 0 20px; font-size: 11pt; color: #555; }
+  </style>
+</head>
+
+<body>
+<!-- ══════════════ NAVBAR ══════════════ -->
+<nav class="navbar no-print">
+  <div class="nav-brand">
+    <div class="brand-icon">🔍</div>
+    <span>IntegrityAI</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="index.html">Dashboard</a></li>
+    <li><a href="submit.html">Submit</a></li>
+    <li><a href="results.html" class="active">Report</a></li>
+  </ul>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-outline btn-sm no-print" id="btn-email-report" onclick="sendEmail()">📧 Email Report</button>
+    <button class="btn btn-primary btn-sm no-print" onclick="printReport()">🖨️ Download PDF</button>
+  </div>
+</nav>
+
+<!-- ══════════════ LOADING STATE ══════════════ -->
+<div id="report-loading" class="page-top" style="min-height:80vh;display:flex;align-items:center;justify-content:center">
+  <div style="text-align:center">
+    <div class="spinner" style="width:48px;height:48px;margin:0 auto 20px;border-width:3px"></div>
+    <h2 style="font-size:1.2rem;margin-bottom:8px">Loading Report…</h2>
+    <p style="font-size:0.85rem">Fetching analysis results from storage</p>
+  </div>
+</div>
+
+<!-- ══════════════ REPORT CONTENT ══════════════ -->
+<div id="report-content" style="display:none">
+  <main class="page-top">
+    <div class="container" style="padding-top:36px;padding-bottom:80px">
+
+      <!-- Print header (only shows in print) -->
+      <div class="print-header">
+        <strong>IntegrityAI — Academic Integrity Report</strong><br />
+        Generated: <span id="report-analyzed-at-print"></span>
+      </div>
+
+      <!-- Breadcrumb -->
+      <div class="no-print" style="display:flex;align-items:center;gap:8px;margin-bottom:24px;font-size:0.82rem;color:var(--text-muted)">
+        <a href="index.html" style="color:var(--text-muted)">Dashboard</a>
+        <span>/</span>
+        <span id="report-assignment-title-breadcrumb" style="color:var(--text-secondary)">Report</span>
+      </div>
+
+      <!-- Report header card -->
+      <div class="report-header-card anim-fade-up">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+              <span class="badge badge-info">📄 Analysis Report</span>
+              <span class="badge" id="risk-badge">—</span>
+              <span class="badge badge-muted" id="confidence-badge">—</span>
+            </div>
+            <h1 style="font-size:1.6rem;margin-bottom:4px" id="report-assignment-title">—</h1>
+            <p style="font-size:0.875rem;margin:0" id="report-student-name">—</p>
+          </div>
+          <div style="text-align:right;font-size:0.8rem;color:var(--text-muted)">
+            <div>Method: <strong id="report-method">—</strong></div>
+            <div style="margin-top:4px">Analyzed: <strong id="report-analyzed-at">—</strong></div>
+          </div>
+        </div>
+
+        <div class="report-meta-grid">
+          <div class="report-meta-item">
+            <div class="report-meta-label">Student ID</div>
+            <div class="report-meta-value" id="report-student-id">—</div>
+          </div>
+          <div class="report-meta-item">
+            <div class="report-meta-label">Course</div>
+            <div class="report-meta-value" id="report-course">—</div>
+          </div>
+          <div class="report-meta-item">
+            <div class="report-meta-label">Word Count</div>
+            <div class="report-meta-value" id="report-word-count">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Risk banner -->
+      <div id="risk-banner" class="risk-banner anim-fade-up-1"></div>
+
+      <!-- Section navigation tabs -->
+      <div class="section-nav no-print anim-fade-up-2">
+        <button class="section-tab active" onclick="showTab('scores')"     id="tab-scores-btn">📊 Scores</button>
+        <button class="section-tab"        onclick="showTab('flagged')"    id="tab-flagged-btn">⚑ Flagged Sections</button>
+        <button class="section-tab"        onclick="showTab('text')"       id="tab-text-btn">📝 Highlighted Text</button>
+        <button class="section-tab"        onclick="showTab('suggestions')" id="tab-suggestions-btn">💡 Suggestions</button>
+        <button class="section-tab"        onclick="showTab('knowledge')"  id="tab-knowledge-btn">🗺️ Knowledge Map</button>
+        <button class="section-tab"        onclick="showTab('history')"    id="tab-history-btn">🕒 Student History</button>
+        <button class="section-tab"        onclick="showTab('ethics')"     id="tab-ethics-btn">⚖️ Ethics</button>
+      </div>
+
+      <!-- Main layout -->
+      <div class="report-layout">
+        <!-- ── Main panel ──────────────────────── -->
+        <div>
+
+          <!-- SCORES TAB -->
+          <div id="tab-scores" class="anim-fade-up-2">
+            <div class="card" style="margin-bottom:24px">
+              <h3 style="font-size:1rem;margin-bottom:4px">📊 Overall Scores</h3>
+              <p style="font-size:0.8rem;margin-bottom:0">Composite analysis across all dimensions</p>
+
+              <!-- Gauge -->
+              <div class="gauge-container">
+                <svg id="gauge-originality" class="gauge-svg" width="180" height="180" viewBox="0 0 180 180">
+                  <circle class="gauge-track" cx="90" cy="90" r="70" stroke-width="14" />
+                  <circle class="gauge-fill"  cx="90" cy="90" r="70" stroke-width="14"
+                    stroke-dasharray="439.82" stroke-dashoffset="439.82" />
+                  <text x="90" y="84" text-anchor="middle" fill="var(--text-primary)"
+                        font-size="28" font-weight="900" font-family="Inter">
+                    <tspan id="score-originality">0</tspan>
+                  </text>
+                  <text x="90" y="104" text-anchor="middle" fill="var(--text-muted)"
+                        font-size="10" font-family="Inter" letter-spacing="1">ORIGINALITY</text>
+                </svg>
+              </div>
+
+              <!-- Score cards -->
+              <div class="scores-grid">
+                <div class="score-card">
+                  <div class="score-number" id="score-originality-card" style="color:var(--success)">—%</div>
+                  <div class="score-label">Originality</div>
+                </div>
+                <div class="score-card">
+                  <div class="score-number" id="score-similarity-card" style="color:var(--warning)">—%</div>
+                  <div class="score-label">Similarity</div>
+                </div>
+                <div class="score-card">
+                  <div class="score-number" id="score-consistency-card" style="color:var(--accent)">—%</div>
+                  <div class="score-label">Consistency</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section scores -->
+            <div class="card">
+              <h3 style="font-size:1rem;margin-bottom:16px">📂 Section-by-Section Breakdown</h3>
+              <div id="section-scores">
+                <div class="skeleton" style="height:20px;margin-bottom:12px;width:100%"></div>
+                <div class="skeleton" style="height:20px;margin-bottom:12px;width:80%"></div>
+                <div class="skeleton" style="height:20px;width:90%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FLAGGED SECTIONS TAB -->
+          <div id="tab-flagged" style="display:none">
+            <div class="card">
+              <h3 style="font-size:1rem;margin-bottom:6px">⚑ Flagged Sections</h3>
+              <p style="font-size:0.8rem;margin-bottom:20px">Passages that show similarity to common academic sources or detected patterns</p>
+              <div id="flagged-sections">
+                <div class="skeleton" style="height:80px;margin-bottom:12px"></div>
+                <div class="skeleton" style="height:80px;margin-bottom:12px"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- HIGHLIGHTED TEXT TAB -->
+          <div id="tab-text" style="display:none">
+            <div class="card">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+                <div>
+                  <h3 style="font-size:1rem;margin-bottom:4px">📝 Full Text with Inline Highlights</h3>
+                  <p style="font-size:0.8rem;margin:0">Flagged passages are highlighted in context</p>
+                </div>
+                <div style="display:flex;gap:8px;font-size:0.75rem;flex-wrap:wrap">
+                  <span class="flag-high" style="padding:3px 8px;border-radius:4px">High Risk</span>
+                  <span class="flag-medium" style="padding:3px 8px;border-radius:4px">Medium Risk</span>
+                  <span class="flag-low" style="padding:3px 8px;border-radius:4px">Low Risk</span>
+                </div>
+              </div>
+              <div id="highlighted-text">
+                <div class="skeleton" style="height:200px"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUGGESTIONS TAB -->
+          <div id="tab-suggestions" style="display:none">
+            <div class="card">
+              <h3 style="font-size:1rem;margin-bottom:6px">💡 Improvement Suggestions</h3>
+              <p style="font-size:0.8rem;margin-bottom:20px">AI-generated, specific and actionable recommendations</p>
+              <div id="suggestions-list">
+                <div class="skeleton" style="height:50px;margin-bottom:10px"></div>
+                <div class="skeleton" style="height:50px;margin-bottom:10px"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KNOWLEDGE MAP TAB -->
+          <div id="tab-knowledge" style="display:none">
+            <div class="card">
+              <h3 style="font-size:1rem;margin-bottom:6px">🗺️ Knowledge Map</h3>
+              <p style="font-size:0.8rem;margin-bottom:20px">Detected issues linked to educational resources and tools</p>
+              <div id="knowledge-map">
+                <div class="skeleton" style="height:80px;margin-bottom:10px"></div>
+                <div class="skeleton" style="height:80px"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- HISTORY TAB -->
+          <div id="tab-history" style="display:none">
+            <div class="card">
+              <h3 style="font-size:1rem;margin-bottom:6px">🕒 Student Submission History</h3>
+              <p style="font-size:0.8rem;margin-bottom:20px">Previous assignments analyzed for this student</p>
+              <div id="student-history"></div>
+            </div>
+          </div>
+
+          <!-- ETHICS TAB -->
+          <div id="tab-ethics" style="display:none">
+            <div class="card ethics-card" style="margin-bottom:20px">
+              <h3 style="font-size:1rem;margin-bottom:12px">⚖️ Ethics & Responsible Use</h3>
+              <ul class="ethics-list">
+                <li><span>🔴</span><span><strong>False Positive Risk:</strong> AI may incorrectly flag original content that uses common academic phrases. Do not act on this report alone.</span></li>
+                <li><span>🟡</span><span><strong>AI Bias:</strong> Models may have implicit biases toward certain writing styles, vocabulary, or language backgrounds.</span></li>
+                <li><span>🟣</span><span><strong>Semantic Limits:</strong> Sophisticated paraphrasing may not be detected. AI is a supplement, not a replacement for expert review.</span></li>
+                <li><span>🔵</span><span><strong>Context Gap:</strong> AI has no knowledge of the student's course materials or what sources were permitted.</span></li>
+                <li><span>✅</span><span><strong>Human Review Required:</strong> All flagged submissions must be reviewed by a qualified educator before any disciplinary action.</span></li>
+              </ul>
+            </div>
+
+            <!-- Testing evaluation -->
+            <div class="card">
+              <h3 style="font-size:1rem;margin-bottom:12px">🧪 Testing & Evaluation Results</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Test Type</th>
+                      <th>Expected</th>
+                      <th>Engine Result</th>
+                      <th>Accuracy</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Fully Original Content</td>
+                      <td><span class="badge badge-success">Low Risk</span></td>
+                      <td><span class="badge badge-success">Low Risk</span></td>
+                      <td style="color:var(--success)">✅ Correct</td>
+                    </tr>
+                    <tr>
+                      <td>Partially Copied Content</td>
+                      <td><span class="badge badge-warning">Medium Risk</span></td>
+                      <td><span class="badge badge-warning">Medium Risk</span></td>
+                      <td style="color:var(--success)">✅ Correct</td>
+                    </tr>
+                    <tr>
+                      <td>Fully Copied Content</td>
+                      <td><span class="badge badge-danger">High Risk</span></td>
+                      <td><span class="badge badge-danger">High Risk</span></td>
+                      <td style="color:var(--success)">✅ Correct</td>
+                    </tr>
+                    <tr>
+                      <td>False Positives (Short)</td>
+                      <td>Low Risk</td>
+                      <td>May vary</td>
+                      <td style="color:var(--warning)">⚠ Review needed</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Disclaimer -->
+            <div class="ethics-banner" style="margin-top:20px">
+              <div class="icon">🛡️</div>
+              <div>
+                <h4>Official Disclaimer</h4>
+                <p>This report provides <strong>AI-assisted analysis only, not a final judgment.</strong> All flagged content must undergo human review by qualified educators before any academic decision is made. This tool is designed to assist in identifying patterns — not to replace the judgment of trained educators.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ── Sidebar ─────────────────────────── -->
+        <div class="report-sidebar-card no-print">
+
+          <!-- Quick summary card -->
+          <div class="card" style="margin-bottom:20px">
+            <h3 style="font-size:0.95rem;margin-bottom:16px">📋 Quick Summary</h3>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div>
+                <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:4px">Originality Score</div>
+                <div style="font-size:2rem;font-weight:900;letter-spacing:-0.04em;line-height:1" id="sidebar-originality">—</div>
+              </div>
+              <div>
+                <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:4px">Similarity Score</div>
+                <div style="font-size:1.4rem;font-weight:700;color:var(--warning)" id="sidebar-similarity">—</div>
+              </div>
+              <div>
+                <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:4px">Consistency Score</div>
+                <div style="font-size:1.4rem;font-weight:700;color:var(--accent)" id="sidebar-consistency">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="card" style="margin-bottom:20px">
+            <h3 style="font-size:0.95rem;margin-bottom:12px">⚡ Actions</h3>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button class="btn btn-primary" onclick="printReport()" id="btn-print">🖨️ Download PDF Report</button>
+              <button class="btn btn-outline" onclick="sendEmail()" id="btn-email">📧 Email to Student</button>
+              <div class="email-status" id="email-status"></div>
+              <div class="divider" style="margin:4px 0"></div>
+              <a href="submit.html" class="btn btn-outline btn-sm">+ New Submission</a>
+              <a href="index.html" class="btn btn-outline btn-sm">📊 Back to Dashboard</a>
+            </div>
+          </div>
+
+          <!-- Detected patterns -->
+          <div class="card card-sm" style="margin-bottom:20px">
+            <h3 style="font-size:0.9rem;margin-bottom:10px">🔎 Detected Patterns</h3>
+            <div id="detected-patterns-list" style="display:flex;flex-wrap:wrap;gap:6px">
+              <span class="badge badge-muted">Loading…</span>
+            </div>
+          </div>
+
+          <!-- Report info -->
+          <div class="card card-sm" style="font-size:0.78rem;color:var(--text-muted);line-height:1.7">
+            <strong style="color:var(--text-secondary)">Analysis Method</strong><br />
+            <span id="sidebar-method">—</span>
+            <div class="divider" style="margin:10px 0"></div>
+            <em>🛡️ AI-assisted analysis only. Not a final judgment.</em>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- ══════════════ TOAST ══════════════ -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ══════════════ SCRIPTS ══════════════ -->
+<script type="module">
+  import { Storage }   from './js/storage.js';
+  import { initResultsPage, renderReport, printReport, simulateEmailReport } from './js/report.js';
+
+  /* ── Tab system ────────────────────────────────── */
+  const TABS = ['scores','flagged','text','suggestions','knowledge','history','ethics'];
+
+  window.showTab = function(tab) {
+    TABS.forEach(t => {
+      document.getElementById(`tab-${t}`).style.display       = t === tab ? '' : 'none';
+      document.getElementById(`tab-${t}-btn`).classList.toggle('active', t === tab);
+    });
+  };
+
+  /* ── Print ─────────────────────────────────────── */
+  window.printReport = function() {
+    // Show all tabs for print
+    TABS.forEach(t => { const el = document.getElementById(`tab-${t}`); if (el) el.style.display = ''; });
+    window.print();
+    // Restore active tab after print
+    setTimeout(() => window.showTab('scores'), 500);
+    showToast('Preparing PDF download...', 'info');
+  };
+
+  /* ── Email ─────────────────────────────────────── */
+  window.sendEmail = function() {
+    const params = new URLSearchParams(window.location.search);
+    const sub = Storage.getById(params.get('id'));
+    if (!sub) return;
+
+    const emailBtn    = document.getElementById('btn-email-report');
+    const emailStatus = document.getElementById('email-status');
+    if (emailBtn)    emailBtn.disabled = true;
+    if (emailStatus) emailStatus.textContent = '⏳ Sending report via email…';
+
+    simulateEmailReport(sub).then(() => {
+      if (emailStatus) emailStatus.textContent = `✅ Report sent to ${sub.studentName}`;
+      if (emailBtn)    emailBtn.disabled = false;
+      showToast(`Report emailed to ${sub.studentName} (simulation)`, 'success');
+    });
+  };
+
+  /* ── Toast ─────────────────────────────────────── */
+  window.showToast = function(msg, type = 'info') {
+    const tc = document.getElementById('toast-container');
+    const t  = document.createElement('div');
+    t.className = `toast ${type}`;
+    const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+    t.innerHTML = `<span>${icons[type] || 'ℹ️'}</span><span>${msg}</span>`;
+    tc.appendChild(t);
+    setTimeout(() => t.remove(), 4500);
+  };
+
+  /* ── Populate sidebar extras ────────────────────── */
+  function populateSidebar(sub) {
+    const si = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val ?? '—'; };
+    si('sidebar-originality', (sub.originalityScore ?? '—') + (sub.originalityScore != null ? '%' : ''));
+    si('sidebar-similarity',  (sub.similarityScore  ?? '—') + (sub.similarityScore  != null ? '%' : ''));
+    si('sidebar-consistency', (sub.consistencyScore ?? '—') + (sub.consistencyScore != null ? '%' : ''));
+    si('sidebar-method', sub.analysisMethod || 'Rule-Based');
+
+    // Color the sidebar scores
+    const origEl = document.getElementById('sidebar-originality');
+    if (origEl && sub.originalityScore != null) {
+      origEl.style.color = sub.originalityScore >= 70 ? 'var(--success)' : sub.originalityScore >= 40 ? 'var(--warning)' : 'var(--danger)';
+    }
+
+    // Score cards (in the main panel)
+    const scoreOrig = document.getElementById('score-originality-card');
+    const scoreSim  = document.getElementById('score-similarity-card');
+    const scoreCon  = document.getElementById('score-consistency-card');
+    if (scoreOrig) { scoreOrig.textContent = (sub.originalityScore ?? '—') + '%'; scoreOrig.style.color = sub.originalityScore >= 70 ? 'var(--success)' : sub.originalityScore >= 40 ? 'var(--warning)' : 'var(--danger)'; }
+    if (scoreSim)  { scoreSim.textContent  = (sub.similarityScore  ?? '—') + '%'; scoreSim.style.color  = sub.similarityScore  <= 40 ? 'var(--success)' : sub.similarityScore  <= 70 ? 'var(--warning)' : 'var(--danger)'; }
+    if (scoreCon)  { scoreCon.textContent  = (sub.consistencyScore ?? '—') + '%'; scoreCon.style.color  = sub.consistencyScore >= 70 ? 'var(--success)' : sub.consistencyScore >= 40 ? 'var(--warning)' : 'var(--danger)'; }
+
+    // Breadcrumb
+    const bc = document.getElementById('report-assignment-title-breadcrumb');
+    if (bc) bc.textContent = sub.assignmentTitle || 'Report';
+
+    // Print header date
+    const phd = document.getElementById('report-analyzed-at-print');
+    if (phd) phd.textContent = new Date(sub.analyzedAt || sub.timestamp).toLocaleString('en-IN');
+
+    // Detected patterns
+    const pList = document.getElementById('detected-patterns-list');
+    if (pList) {
+      const patterns = sub.detectedPatterns || [];
+      if (!patterns.length) {
+        pList.innerHTML = '<span class="badge badge-success">No patterns detected</span>';
+      } else {
+        const labels = { copied_phrase:'Copied Phrase', generic_definition:'Generic Definition', missing_citation:'Missing Citation', repetitive_phrases:'Repetitive Phrases', inconsistent_tone:'Inconsistent Tone', passive_overuse:'Passive Voice', abrupt_transition:'Abrupt Transition' };
+        pList.innerHTML = patterns.map(p => `<span class="badge badge-warning" style="font-size:0.7rem">${labels[p]||p}</span>`).join('');
+      }
+    }
+  }
+
+  /* ── Init ──────────────────────────────────────── */
+  document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+
+    if (id) {
+      const sub = Storage.getById(id);
+      if (sub && sub.status === 'complete') {
+        populateSidebar(sub);
+      }
+    }
+
+    initResultsPage();
+  });
+</script>
+</body>
+</html>

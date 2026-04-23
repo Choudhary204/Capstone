@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Plagiarism Checker & Academic Integrity Assistant</title>
+  <meta name="description" content="AI-powered plagiarism detection and academic integrity assistant. Analyze assignments for originality, detect copied sections, and get actionable improvement suggestions." />
+  <meta name="keywords" content="plagiarism checker, AI, academic integrity, originality score, writing consistency" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+
+  <style>
+    /* ── Hero ─────────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, hsla(245,70%,35%,0.35) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 80%, hsla(195,80%,30%,0.2) 0%, transparent 60%),
+        var(--bg-base);
+    }
+    .hero-grid-lines {
+      position: absolute; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(hsla(245,50%,60%,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, hsla(245,50%,60%,0.05) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 20%, black 0%, transparent 70%);
+    }
+    .hero-content { position: relative; z-index: 1; padding: 100px 0 80px; }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: hsla(245,60%,60%,0.12);
+      border: 1px solid hsla(245,60%,60%,0.25);
+      border-radius: var(--r-full);
+      padding: 6px 16px;
+      font-size: 0.78rem; font-weight: 700;
+      color: var(--primary-glow);
+      text-transform: uppercase; letter-spacing: 0.1em;
+      margin-bottom: 28px;
+    }
+    .live-dot { width: 7px; height: 7px; background: var(--success); border-radius: 50%; animation: pulsate 2s infinite; }
+
+    .hero h1 { margin-bottom: 20px; }
+    .hero h1 .gradient-text {
+      background: var(--grad-primary);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-desc { font-size: 1.1rem; max-width: 580px; margin-bottom: 36px; line-height: 1.75; }
+
+    .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 56px; }
+
+    .hero-trust { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .trust-item { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; color: var(--text-muted); }
+    .trust-item .icon { font-size: 1rem; }
+
+    /* Floating score card */
+    .hero-visual {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hero-image-wrap {
+      border-radius: var(--r-xl);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-glow), var(--shadow-lg);
+      animation: fadeUp 0.8s 0.3s var(--ease-out) both;
+    }
+    .hero-image-wrap img { width: 100%; display: block; max-width: 540px; }
+
+    .float-card {
+      position: absolute;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 14px 18px;
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-md);
+      animation: fadeUp 0.8s var(--ease-out) both;
+    }
+    .float-card-1 { top: -24px; right: -20px; animation-delay: 0.5s; }
+    .float-card-2 { bottom: -16px; left: -20px;  animation-delay: 0.7s; }
+    .float-score  { font-size: 1.8rem; font-weight: 900; letter-spacing: -0.04em; }
+
+    /* ── Hero layout ─────────────────────────────────── */
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+    @media (max-width: 900px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+      .hero-content { padding: 90px 0 60px; }
+    }
+
+    /* ── Feature cards ───────────────────────────────── */
+    .feature-icon {
+      width: 48px; height: 48px;
+      border-radius: var(--r-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 16px;
+    }
+
+    /* ── Tech stack ──────────────────────────────────── */
+    .tech-card {
+      display: flex; align-items: center; gap: 14px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 16px 20px;
+      backdropFilter: blur(12px);
+      transition: all 0.25s;
+    }
+    .tech-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+    .tech-icon { font-size: 1.8rem; flex-shrink: 0; }
+    .tech-name  { font-weight: 600; font-size: 0.9rem; }
+    .tech-role  { font-size: 0.75rem; color: var(--text-muted); }
+
+    /* ── Dashboard grid ──────────────────────────────── */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 32px; }
+    @media (max-width: 900px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 500px) { .stats-row { grid-template-columns: 1fr; } }
+
+    .charts-row { display: grid; grid-template-columns: 1fr 1.6fr; gap: 24px; margin-bottom: 32px; }
+    @media (max-width: 900px) { .charts-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+
+<body>
+<!-- ══════════════ NAVBAR ══════════════ -->
+<nav class="navbar" id="main-navbar">
+  <div class="nav-brand">
+    <div class="brand-icon">🔍</div>
+    <span>IntegrityAI</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Dashboard</a></li>
+    <li><a href="submit.html">Submit</a></li>
+    <li><a href="#workflow">Workflow</a></li>
+    <li><a href="#prompts">AI Prompts</a></li>
+    <li><a href="#ethics">Ethics</a></li>
+  </ul>
+  <a href="submit.html" class="btn btn-primary btn-sm">
+    ✦ Analyze Assignment
+  </a>
+</nav>
+
+<!-- ══════════════ HERO ══════════════ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-lines"></div>
+  <div class="container hero-content">
+    <div class="hero-inner">
+      <!-- Left column -->
+      <div class="anim-fade-up">
+        <div class="hero-eyebrow">
+          <span class="live-dot"></span>
+          AI-Powered · No-Code/Low-Code Capstone Project
+        </div>
+        <h1>
+          Academic Integrity<br />
+          <span class="gradient-text">Powered by AI</span>
+        </h1>
+        <p class="hero-desc">
+          Submit assignments, detect plagiarism patterns, analyze writing consistency, and receive actionable suggestions — all through an automated AI pipeline.
+        </p>
+        <div class="hero-cta">
+          <a href="submit.html" class="btn btn-primary btn-lg" id="cta-analyze">
+            🔍 Analyze an Assignment
+          </a>
+          <a href="#dashboard" class="btn btn-outline btn-lg" id="cta-dashboard">
+            📊 View Dashboard
+          </a>
+        </div>
+        <div class="hero-trust">
+          <div class="trust-item"><span class="icon">🛡️</span> Rule-Based + AI Hybrid</div>
+          <div class="trust-item"><span class="icon">⚡</span> Instant Results</div>
+          <div class="trust-item"><span class="icon">📋</span> Downloadable Reports</div>
+        </div>
+      </div>
+
+      <!-- Right column — hero visual -->
+      <div class="hero-visual anim-fade-up-2">
+        <div style="position:relative; display:inline-block;">
+          <div class="hero-image-wrap">
+            <img src="assets/hero_banner.png" alt="AI plagiarism analysis UI" loading="lazy" />
+          </div>
+          <!-- Floating cards -->
+          <div class="float-card float-card-1">
+            <div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Originality Score</div>
+            <div class="float-score" id="hero-score-display" style="color:var(--success)">—%</div>
+          </div>
+          <div class="float-card float-card-2">
+            <div style="display:flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:600">
+              <span class="pulse-dot"></span> System Active
+            </div>
+            <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px" id="hero-submission-count">0 submissions analyzed</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ FEATURES ══════════════ -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-header anim-fade-up">
+      <div class="section-eyebrow">Core Features</div>
+      <h2>Everything You Need for<br />Academic Integrity Analysis</h2>
+    </div>
+
+    <div class="grid-3 anim-fade-up-1">
+      <div class="card">
+        <div class="feature-icon stat-icon-primary">🔍</div>
+        <h3>Plagiarism Detection</h3>
+        <p>Semantic similarity analysis detects copied and paraphrased content — not just exact matches. Flags high-risk passages inline.</p>
+      </div>
+      <div class="card">
+        <div class="feature-icon stat-icon-accent">📝</div>
+        <h3>Writing Consistency</h3>
+        <p>Analyzes tone, vocabulary, sentence structure, and transition quality across all sections of an assignment.</p>
+      </div>
+      <div class="card">
+        <div class="feature-icon stat-icon-success">📊</div>
+        <h3>Originality Score (0–100%)</h3>
+        <p>A composite originality score with confidence levels (High/Medium/Low) and section-by-section breakdown.</p>
+      </div>
+      <div class="card">
+        <div class="feature-icon stat-icon-danger">🗺️</div>
+        <h3>Knowledge Map</h3>
+        <p>Automatically maps detected issues (copied phrases, inconsistent tone) to relevant educational resources and paraphrasing tools.</p>
+      </div>
+      <div class="card">
+        <div class="feature-icon" style="background:hsla(290,60%,55%,0.12)">📦</div>
+        <h3>Batch Processing</h3>
+        <p>Queue-based processing for multiple submissions. Entire classroom can be analyzed automatically with rank ordering.</p>
+      </div>
+      <div class="card">
+        <div class="feature-icon" style="background:hsla(35,85%,50%,0.12)">📄</div>
+        <h3>Report Generation</h3>
+        <p>Generates a structured, downloadable PDF report with summary, flagged sections, suggestions, and Canva-style formatting.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ WORKFLOW ══════════════ -->
+<section class="section" id="workflow" style="background: hsla(225,25%,8%,0.5); border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+  <div class="container">
+    <div class="section-header anim-fade-up">
+      <div class="section-eyebrow">Automated Pipeline</div>
+      <h2>End-to-End Submission Workflow</h2>
+      <p style="max-width:560px;margin:0 auto;font-size:1rem">
+        From Google Form submission to AI analysis to report delivery — fully automated, zero manual steps.
+      </p>
+    </div>
+
+    <div class="workflow-diagram anim-fade-up-1">
+      <div class="workflow-node">
+        <div class="workflow-icon wf-1" data-tip="Google Forms">📋</div>
+        <div class="workflow-node-label">Google Form<br/><small style="color:var(--text-muted)">Input</small></div>
+      </div>
+      <div class="workflow-arrow">→</div>
+      <div class="workflow-node">
+        <div class="workflow-icon wf-2" data-tip="Google Sheets stores raw data">📊</div>
+        <div class="workflow-node-label">Google Sheets<br/><small style="color:var(--text-muted)">Raw Storage</small></div>
+      </div>
+      <div class="workflow-arrow">→</div>
+      <div class="workflow-node">
+        <div class="workflow-icon wf-3" data-tip="n8n / Zapier triggers on new row">⚙️</div>
+        <div class="workflow-node-label">n8n / Zapier<br/><small style="color:var(--text-muted)">Auto-Trigger</small></div>
+      </div>
+      <div class="workflow-arrow">→</div>
+      <div class="workflow-node">
+        <div class="workflow-icon wf-4" data-tip="ChatGPT API analyzes text">🤖</div>
+        <div class="workflow-node-label">ChatGPT API<br/><small style="color:var(--text-muted)">AI Analysis</small></div>
+      </div>
+      <div class="workflow-arrow">→</div>
+      <div class="workflow-node">
+        <div class="workflow-icon wf-5" data-tip="Results written back to Sheets">📋</div>
+        <div class="workflow-node-label">Results Sheet<br/><small style="color:var(--text-muted)">Dashboard</small></div>
+      </div>
+      <div class="workflow-arrow">→</div>
+      <div class="workflow-node">
+        <div class="workflow-icon wf-6" data-tip="Email report to student">📧</div>
+        <div class="workflow-node-label">Email Report<br/><small style="color:var(--text-muted)">Student Delivery</small></div>
+      </div>
+    </div>
+
+    <!-- Workflow detail cards -->
+    <div class="grid-3 anim-fade-up-2" style="margin-top:48px">
+      <div class="card card-sm">
+        <h4 style="margin-bottom:10px;font-size:0.95rem">📋 Step 1: Submission Pipeline</h4>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:6px;font-size:0.82rem;color:var(--text-secondary)">
+          <li>✦ Google Form for text / file upload</li>
+          <li>✦ Auto-stored in Google Sheets (Col A–D)</li>
+          <li>✦ n8n watches for new rows via webhook</li>
+          <li>✦ Queued for AI processing</li>
+        </ul>
+      </div>
+      <div class="card card-sm">
+        <h4 style="margin-bottom:10px;font-size:0.95rem">🤖 Step 2: AI Analysis Engine</h4>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:6px;font-size:0.82rem;color:var(--text-secondary)">
+          <li>✦ ChatGPT API called with structured prompt</li>
+          <li>✦ Semantic similarity + phrase detection</li>
+          <li>✦ JSON output: scores + flagged sections</li>
+          <li>✦ Risk classification rule applied</li>
+        </ul>
+      </div>
+      <div class="card card-sm">
+        <h4 style="margin-bottom:10px;font-size:0.95rem">📊 Step 3: Results + Reporting</h4>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:6px;font-size:0.82rem;color:var(--text-secondary)">
+          <li>✦ Results written to Sheets dashboard</li>
+          <li>✦ PDF report generated via Canva API</li>
+          <li>✦ Email auto-sent to student</li>
+          <li>✦ History tracked per student ID</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ LIVE DASHBOARD ══════════════ -->
+<section class="section" id="dashboard">
+  <div class="container">
+    <div class="section-header anim-fade-up" style="text-align:left;margin-bottom:32px">
+      <div class="section-eyebrow">Live Dashboard</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <h2 style="margin:0">Submission Analytics</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a href="submit.html" class="btn btn-accent btn-sm" id="btn-new-submission">+ New Submission</a>
+          <button class="btn btn-outline btn-sm" id="btn-refresh-dashboard" onclick="refreshDashboard()">↺ Refresh</button>
+          <button class="btn btn-outline btn-sm" id="btn-seed-demo" onclick="seedAndRefresh()" style="color:var(--text-muted)">Load Demo Data</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="stats-row anim-fade-up-1">
+      <div class="card stat-card">
+        <div class="stat-icon stat-icon-primary">📦</div>
+        <div class="stat-info">
+          <div class="stat-value" id="stat-total">—</div>
+          <div class="stat-label">Total Submissions</div>
+        </div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon stat-icon-accent">📈</div>
+        <div class="stat-info">
+          <div class="stat-value" id="stat-avg-score">—</div>
+          <div class="stat-label">Avg Originality %</div>
+        </div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon stat-icon-danger">⚑</div>
+        <div class="stat-info">
+          <div class="stat-value" id="stat-flagged">—</div>
+          <div class="stat-label">Flagged Submissions</div>
+        </div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon stat-icon-success">✅</div>
+        <div class="stat-info">
+          <div class="stat-value" id="stat-low-risk">—</div>
+          <div class="stat-label">Low Risk</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mini risk stats -->
+    <div class="grid-3 anim-fade-up-2" style="margin-bottom:32px">
+      <div class="card card-sm" style="text-align:center">
+        <div style="font-size:1.6rem;margin-bottom:4px">🔴</div>
+        <div style="font-size:1.8rem;font-weight:800;color:var(--danger)" id="stat-high-risk">—</div>
+        <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em">High Risk</div>
+      </div>
+      <div class="card card-sm" style="text-align:center">
+        <div style="font-size:1.6rem;margin-bottom:4px">🟡</div>
+        <div style="font-size:1.8rem;font-weight:800;color:var(--warning)" id="stat-medium-risk">—</div>
+        <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em">Medium Risk</div>
+      </div>
+      <div class="card card-sm" style="text-align:center">
+        <div style="font-size:1.6rem;margin-bottom:4px">🟢</div>
+        <div style="font-size:1.8rem;font-weight:800;color:var(--success)" id="stat-low-risk-sm">—</div>
+        <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em">Low Risk</div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-row anim-fade-up-3">
+      <div class="card">
+        <h3 style="font-size:1rem;margin-bottom:4px">Risk Distribution</h3>
+        <p style="font-size:0.8rem;margin-bottom:16px">Breakdown by risk level</p>
+        <div class="chart-container"><canvas id="chart-risk"></canvas></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1rem;margin-bottom:4px">Originality Score Trend</h3>
+        <p style="font-size:0.8rem;margin-bottom:16px">Last 8 submissions</p>
+        <div class="chart-container"><canvas id="chart-trend"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Compare chart -->
+    <div class="card anim-fade-up-4" style="margin-bottom:32px">
+      <h3 style="font-size:1rem;margin-bottom:4px">Originality vs Consistency — All Submissions</h3>
+      <p style="font-size:0.8rem;margin-bottom:16px">Compare writing quality across students</p>
+      <div class="chart-container" style="height:220px"><canvas id="chart-scores"></canvas></div>
+    </div>
+
+    <!-- Recent submissions table -->
+    <div class="card anim-fade-up-4">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+        <h3 style="font-size:1rem;margin:0">📋 Recent Submissions</h3>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline btn-sm" id="btn-clear-data" onclick="clearAllData()">🗑 Clear Data</button>
+          <a href="submit.html" class="btn btn-primary btn-sm">+ Add Submission</a>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Student Name</th>
+              <th>Assignment</th>
+              <th>Course</th>
+              <th>Originality</th>
+              <th>Flag Status</th>
+              <th>Confidence</th>
+              <th>Report</th>
+            </tr>
+          </thead>
+          <tbody id="recent-submissions-body">
+            <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted)">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════ AI PROMPTS ══════════════ -->
+<section class="section" id="prompts" style="background: hsla(225,25%,8%,0.5); border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+  <div class="container">
+    <div class="section-header anim-fade-up">
+      <div class="section-eyebrow">Prompt Engineering</div>
+      <h2>Optimized AI Prompt Templates</h2>
+      <p style="max-width:560px;margin:0 auto">
+        Three carefully designed prompt templates ensure structured, deterministic, hallucination-free outputs from ChatGPT.
+      </p>
+    </div>
+
+    <div class="anim-fade-up-1">
+      <div class="tab-bar">
+        <button class="tab-btn active" id="tab-plagiarism-btn" onclick="showPromptTab('plagiarism')">🔍 Plagiarism Detection</button>
+        <button class="tab-btn" id="tab-consistency-btn"  onclick="showPromptTab('consistency')">📝 Consistency Analysis</button>
+        <button class="tab-btn" id="tab-suggestions-btn" onclick="showPromptTab('suggestions')">💡 Suggestion Gen</button>
+      </div>
+
+      <div id="prompt-plagiarism" class="prompt-template">
+<span class="prompt-highlight">SYSTEM:</span> You are an academic integrity AI assistant.
+
+<span class="prompt-highlight">RULES:</span>
+- Do NOT fabricate sources
+- Output ONLY valid JSON
+- Be conservative: prefer false negatives over false positives
+
+<span class="prompt-highlight">TASK:</span> Analyze the following assignment text for plagiarism patterns.
+
+<span class="prompt-key">INPUT:</span>
+<span class="prompt-value">{assignment_text}</span>  <span style="color:var(--text-muted)"># Truncated to 3000 chars</span>
+
+<span class="prompt-highlight">RETURN JSON:</span>
+{
+  <span class="prompt-key">"similarity_score"</span>:   <span class="prompt-value">&lt;number 0-100&gt;</span>,
+  <span class="prompt-key">"flagged_sections"</span>:   <span class="prompt-value">[&lt;string&gt;, ...]</span>,
+  <span class="prompt-key">"detected_patterns"</span>:  <span class="prompt-value">["copied_phrase"|"generic_definition"|...]</span>,
+  <span class="prompt-key">"section_scores"</span>:     <span class="prompt-value">[{"section": &lt;str&gt;, "score": &lt;int&gt;}]</span>,
+  <span class="prompt-key">"reasoning"</span>:          <span class="prompt-value">&lt;string, max 150 chars&gt;</span>
+}</div>
+
+      <div id="prompt-consistency" class="prompt-template" style="display:none">
+<span class="prompt-highlight">SYSTEM:</span> You are a writing quality AI assistant.
+
+<span class="prompt-highlight">ANALYSIS FOCUS:</span>
+- Tone consistency (academic vs casual shifts)
+- Sentence length variance
+- Vocabulary level changes
+- Use of first/third person
+- Transition quality between sections
+
+<span class="prompt-key">INPUT:</span>
+<span class="prompt-value">{assignment_text}</span>  <span style="color:var(--text-muted)"># Truncated to 2500 chars</span>
+
+<span class="prompt-highlight">RETURN JSON:</span>
+{
+  <span class="prompt-key">"consistency_score"</span>:  <span class="prompt-value">&lt;number 0-100&gt;</span>,
+  <span class="prompt-key">"tone_analysis"</span>:      <span class="prompt-value">"consistent"|"slightly_inconsistent"|"inconsistent"</span>,
+  <span class="prompt-key">"detected_issues"</span>:   <span class="prompt-value">["inconsistent_tone"|"passive_overuse"|...]</span>,
+  <span class="prompt-key">"section_feedback"</span>:  <span class="prompt-value">[{"section": &lt;str&gt;, "issue": &lt;str&gt;}]</span>,
+  <span class="prompt-key">"overall_quality"</span>:   <span class="prompt-value">"high"|"medium"|"low"</span>
+}</div>
+
+      <div id="prompt-suggestions" class="prompt-template" style="display:none">
+<span class="prompt-highlight">SYSTEM:</span> You are an academic writing coach AI.
+
+<span class="prompt-highlight">INPUT:</span>
+<span class="prompt-key">"detected_patterns"</span>: <span class="prompt-value">{patterns_array}</span>
+<span class="prompt-key">"flagged_sections"</span>:  <span class="prompt-value">{top_2_flagged_sections}</span>
+
+<span class="prompt-highlight">RULES:</span>
+- Be encouraging, not accusatory
+- Be specific and actionable
+- Maximum 4 suggestions
+- Output ONLY valid JSON
+
+<span class="prompt-highlight">RETURN JSON:</span>
+{
+  <span class="prompt-key">"suggestions"</span>:        <span class="prompt-value">[&lt;string&gt;, ...]</span>,
+  <span class="prompt-key">"rewrite_examples"</span>:  <span class="prompt-value">[{"original": &lt;str&gt;, "improved": &lt;str&gt;}]</span>
+}
+
+<span style="color:var(--text-muted)"># Anti-hallucination: If no issues detected, return empty arrays</span>
+<span style="color:var(--text-muted)"># Determinism: temperature=0.2 in API call</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ TECH STACK ══════════════ -->
+<section class="section" id="tech">
+  <div class="container">
+    <div class="section-header anim-fade-up">
+      <div class="section-eyebrow">Tech Stack</div>
+      <h2>No-Code / Low-Code Architecture</h2>
+    </div>
+    <div class="grid-3 anim-fade-up-1">
+      <div class="tech-card">
+        <div class="tech-icon">📋</div>
+        <div><div class="tech-name">Google Forms</div><div class="tech-role">Student Input Layer</div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">📊</div>
+        <div><div class="tech-name">Google Sheets</div><div class="tech-role">Database + Dashboard</div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">⚙️</div>
+        <div><div class="tech-name">n8n / Zapier</div><div class="tech-role">Workflow Automation</div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">🤖</div>
+        <div><div class="tech-name">ChatGPT API</div><div class="tech-role">AI Analysis Engine</div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">🎨</div>
+        <div><div class="tech-name">Canva API</div><div class="tech-role">Report Design</div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">📧</div>
+        <div><div class="tech-name">Gmail / SendGrid</div><div class="tech-role">Email Delivery</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ ETHICS ══════════════ -->
+<section class="section" id="ethics" style="background: hsla(225,25%,8%,0.5); border-top:1px solid var(--border);">
+  <div class="container">
+    <div class="section-header anim-fade-up">
+      <div class="section-eyebrow">Ethics & Constraints</div>
+      <h2>Responsible AI — Use With Care</h2>
+    </div>
+
+    <div class="grid-2 anim-fade-up-1">
+      <div class="card ethics-card">
+        <h3 style="margin-bottom:16px;font-size:1.05rem">⚠️ Known Limitations</h3>
+        <ul class="ethics-list">
+          <li><span>🔴</span> <span><strong>False Positives:</strong> AI may flag legitimately original content that uses common academic phrases. Always review manually.</span></li>
+          <li><span>🟡</span> <span><strong>AI Bias:</strong> Models may be biased towards certain writing styles, vocabulary levels, or language backgrounds.</span></li>
+          <li><span>🔵</span> <span><strong>Semantic Limits:</strong> Clever paraphrasing may score low similarity despite actual copying. AI is not perfect.</span></li>
+          <li><span>🟣</span> <span><strong>Context Gap:</strong> AI doesn't have access to the student's course materials, lecture notes, or allowed sources.</span></li>
+        </ul>
+      </div>
+
+      <div class="card" style="border-left:3px solid var(--accent)">
+        <h3 style="margin-bottom:16px;font-size:1.05rem">✅ Best Practices</h3>
+        <ul class="ethics-list">
+          <li><span>🔍</span> <span>Always follow AI analysis with <strong>human review</strong> before taking disciplinary action.</span></li>
+          <li><span>🎓</span> <span>Use this tool for <strong>educational feedback</strong>, not final judgment. Share results with students.</span></li>
+          <li><span>📋</span> <span>Maintain <strong>documentation</strong> of all analysis results and reviewer decisions.</span></li>
+          <li><span>🤝</span> <span>Treat this as a <strong>learning opportunity</strong> — use suggestions to help students improve.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Disclaimer banner -->
+    <div class="ethics-banner anim-fade-up-2" style="margin-top:28px">
+      <div class="icon">🛡️</div>
+      <div>
+        <h4>Official Disclaimer</h4>
+        <p>This system provides <strong>AI-assisted analysis only, not a final judgment.</strong> Plagiarism determinations must be made by qualified human educators following institutional policies. This tool is designed to assist — not replace — academic integrity processes. False positives and false negatives are possible. Use responsibly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer>
+  <div class="container footer-inner">
+    <div class="nav-brand" style="margin-bottom:4px">
+      <div class="brand-icon">🔍</div>
+      <span>IntegrityAI</span>
+    </div>
+    <div class="footer-disclaimer">
+      🛡️ <strong>AI-assisted analysis, not final judgment.</strong> This system is a capstone project demonstrating AI-based plagiarism detection. All analysis should be reviewed by qualified educators before any academic decision is made.
+    </div>
+    <p style="font-size:0.78rem;color:var(--text-muted);margin:0">
+      Built with ❤️ · AI Plagiarism Checker &amp; Academic Integrity Assistant · Capstone Project 2026
+    </p>
+  </div>
+</footer>
+
+<!-- ══════════════ TOAST CONTAINER ══════════════ -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ══════════════ SCRIPTS ══════════════ -->
+<script type="module">
+  import { Storage, seedDemoData } from './js/storage.js';
+  import { initDashboard, refreshStats, renderRecentSubmissions, initCharts, renderScoreBarChart } from './js/dashboard.js';
+
+  // ── Expose globals for onclick handlers ─────────
+  window.refreshDashboard = function () {
+    refreshStats();
+    renderRecentSubmissions();
+    initCharts();
+    renderScoreBarChart();
+    showToast('Dashboard refreshed', 'info');
+  };
+
+  window.seedAndRefresh = function () {
+    seedDemoData();
+    refreshDashboard();
+    showToast('Demo data loaded! 5 sample submissions added.', 'success');
+  };
+
+  window.clearAllData = function () {
+    if (!confirm('Clear all submission data? This cannot be undone.')) return;
+    Storage.clearAll();
+    refreshDashboard();
+    showToast('All data cleared.', 'info');
+  };
+
+  // ── Prompt tabs ──────────────────────────────────
+  window.showPromptTab = function (tab) {
+    ['plagiarism', 'consistency', 'suggestions'].forEach(t => {
+      document.getElementById(`prompt-${t}`).style.display = t === tab ? '' : 'none';
+      document.getElementById(`tab-${t}-btn`).classList.toggle('active', t === tab);
+    });
+  };
+
+  // ── Toast ────────────────────────────────────────
+  window.showToast = function (msg, type = 'info') {
+    const tc = document.getElementById('toast-container');
+    const t  = document.createElement('div');
+    t.className = `toast ${type}`;
+    const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+    t.innerHTML = `<span>${icons[type] || 'ℹ️'}</span><span>${msg}</span>`;
+    tc.appendChild(t);
+    setTimeout(() => t.remove(), 4000);
+  };
+
+  // ── Stat sync (stat-low-risk-sm mirrors stat-low-risk)
+  function syncLowRisk() {
+    const v = document.getElementById('stat-low-risk')?.textContent;
+    const el = document.getElementById('stat-low-risk-sm');
+    if (el && v) el.textContent = v;
+  }
+
+  // ── Hero live numbers ────────────────────────────
+  function updateHeroNumbers() {
+    const subs = Storage.getAll();
+    const completed = subs.filter(s => s.status === 'complete');
+    const el1 = document.getElementById('hero-score-display');
+    const el2 = document.getElementById('hero-submission-count');
+    if (el2) el2.textContent = `${subs.length} submission${subs.length !== 1 ? 's' : ''} analyzed`;
+    if (el1 && completed.length) {
+      const avg = Math.round(completed.reduce((a, s) => a + (s.originalityScore || 0), 0) / completed.length);
+      el1.textContent = avg + '%';
+      el1.style.color = avg >= 70 ? 'var(--success)' : avg >= 40 ? 'var(--warning)' : 'var(--danger)';
+    } else if (el1) {
+      el1.textContent = '—';
+    }
+  }
+
+  // ── Init ─────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    initDashboard();
+    renderScoreBarChart();
+    syncLowRisk();
+    updateHeroNumbers();
+
+    // Scroll-based animation
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.style.opacity = '1'; });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.anim-fade-up, .anim-fade-up-1, .anim-fade-up-2, .anim-fade-up-3, .anim-fade-up-4').forEach(el => {
+      observer.observe(el);
+    });
+  });
+</script>
+</body>
+</html>

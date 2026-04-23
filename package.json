@@ -1,0 +1,13 @@
+{
+  "name": "capstone-project",
+  "version": "1.0.0",
+  "description": "Academic Integrity Assistant",
+  "main": "index.html",
+  "scripts": {
+    "build": "rm -rf out && mkdir -p out && cp -R index.html results.html submit.html assets css js out/",
+    "start": "python3 -m http.server 8000"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

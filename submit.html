@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Submit Assignment — IntegrityAI</title>
+  <meta name="description" content="Submit your assignment for AI-powered plagiarism detection and originality analysis." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+
+<body>
+<!-- ══════════════ NAVBAR ══════════════ -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="brand-icon">🔍</div>
+    <span>IntegrityAI</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="index.html">Dashboard</a></li>
+    <li><a href="submit.html" class="active">Submit</a></li>
+  </ul>
+  <a href="index.html" class="btn btn-outline btn-sm">← Dashboard</a>
+</nav>
+
+<!-- ══════════════ ANALYSIS OVERLAY ══════════════ -->
+<div class="analysis-overlay" id="analysis-overlay">
+  <div class="analysis-modal">
+    <div class="analysis-spinner-ring">
+      <div class="analysis-icon">🤖</div>
+    </div>
+    <h2 style="font-size:1.4rem;margin-bottom:8px">Analyzing Assignment</h2>
+    <p style="font-size:0.85rem;color:var(--text-muted)" id="analysis-current-msg">Initializing AI engine…</p>
+
+    <ul class="analysis-steps-list" id="analysis-steps">
+      <li class="analysis-step-item" data-step="1">Scanning for common phrases and patterns</li>
+      <li class="analysis-step-item" data-step="2">Applying risk classification rules</li>
+      <li class="analysis-step-item" data-step="3">Generating improvement suggestions</li>
+      <li class="analysis-step-item" data-step="4">Linking flagged issues to resources</li>
+      <li class="analysis-step-item" data-step="5">Running AI semantic analysis</li>
+      <li class="analysis-step-item" data-step="6">Compiling final analysis report</li>
+    </ul>
+
+    <div style="margin-top:20px;font-size:0.75rem;color:var(--text-muted)">
+      Please wait — this takes about 5–10 seconds
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MAIN CONTENT ══════════════ -->
+<main class="page-top">
+  <div class="container" style="padding-top:48px;padding-bottom:80px">
+
+    <!-- Page header -->
+    <div class="anim-fade-up" style="margin-bottom:40px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <a href="index.html" style="color:var(--text-muted);font-size:0.85rem">← Dashboard</a>
+        <span style="color:var(--text-muted)">/</span>
+        <span style="font-size:0.85rem;color:var(--text-secondary)">Submit Assignment</span>
+      </div>
+      <h1 style="font-size:2rem;margin-bottom:8px">📋 Submit Assignment for Analysis</h1>
+      <p>Fill in the details below and paste your assignment text. Our AI will analyze it for originality and provide a detailed report.</p>
+    </div>
+
+    <!-- Progress steps -->
+    <div class="progress-steps anim-fade-up-1" id="form-steps">
+      <div class="step-item done" id="step-1">
+        <div class="step-circle">1</div>
+        <div class="step-label">Details</div>
+      </div>
+      <div class="step-item" id="step-2">
+        <div class="step-circle">2</div>
+        <div class="step-label">Content</div>
+      </div>
+      <div class="step-item" id="step-3">
+        <div class="step-circle">3</div>
+        <div class="step-label">Analyze</div>
+      </div>
+    </div>
+
+    <div class="submit-layout">
+      <!-- ── Main Form ─────────────────────── -->
+      <div>
+        <form id="submission-form" novalidate>
+
+          <!-- Section 1: Student details -->
+          <div class="card" style="margin-bottom:24px">
+            <h3 style="font-size:1rem;margin-bottom:20px;display:flex;align-items:center;gap:8px">
+              <span style="background:var(--grad-primary);width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.75rem;color:#fff;font-weight:700">1</span>
+              Student Information
+            </h3>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="student-name">Full Name <span>*</span></label>
+                <input id="student-name" type="text" class="form-control" placeholder="e.g. Priya Sharma" required autocomplete="name" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="student-id">Student ID</label>
+                <input id="student-id" type="text" class="form-control" placeholder="e.g. CS2024001" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="course-name">Course / Subject <span>*</span></label>
+                <input id="course-name" type="text" class="form-control" placeholder="e.g. Research Methods" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="assignment-title">Assignment Title <span>*</span></label>
+                <input id="assignment-title" type="text" class="form-control" placeholder="e.g. Literature Review on ML" required />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Assignment text -->
+          <div class="card" style="margin-bottom:24px">
+            <h3 style="font-size:1rem;margin-bottom:6px;display:flex;align-items:center;gap:8px">
+              <span style="background:var(--grad-primary);width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.75rem;color:#fff;font-weight:700">2</span>
+              Assignment Content
+            </h3>
+            <p style="font-size:0.82rem;margin-bottom:16px">Paste your full assignment text below. Minimum 100 words for accurate analysis.</p>
+
+            <div class="form-group">
+              <label class="form-label" for="submission-text">Assignment Text <span>*</span></label>
+              <textarea
+                id="submission-text"
+                class="form-control"
+                rows="14"
+                placeholder="Paste your full assignment text here…
+&#10;
+Start with your introduction, then include all sections of your assignment. The more complete the text, the more accurate the analysis will be.
+&#10;
+Minimum: 100 words | Recommended: 500–2000 words"
+                required
+              ></textarea>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:5px;flex-wrap:wrap;gap:8px">
+                <div class="word-count-badge" id="word-count-badge">
+                  <span>✍️</span>
+                  <span id="word-count-display">0 words</span>
+                </div>
+                <div class="char-counter" id="char-counter">0 / 10,000 characters</div>
+              </div>
+            </div>
+
+            <!-- Section detector -->
+            <div id="section-detector" style="margin-top:12px;display:none">
+              <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px">📂 Detected sections:</div>
+              <div id="section-tags" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+            </div>
+          </div>
+
+          <!-- Submit button -->
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+            <button type="submit" class="btn btn-primary btn-lg" id="submit-btn" disabled>
+              🔍 Analyze Assignment
+            </button>
+            <button type="button" class="btn btn-outline" id="clear-btn">✕ Clear Form</button>
+            <div id="submit-hint" style="font-size:0.8rem;color:var(--text-muted)">Fill all required fields to enable analysis.</div>
+          </div>
+
+          <!-- Error display -->
+          <div id="form-error" style="display:none;margin-top:16px" class="ethics-banner" style="border-left-color:var(--danger)">
+            <div class="icon">❌</div>
+            <div><h4>Validation Error</h4><p id="form-error-msg"></p></div>
+          </div>
+        </form>
+      </div>
+
+      <!-- ── Sidebar ────────────────────────── -->
+      <div>
+        <!-- Sample texts -->
+        <div class="card" style="margin-bottom:20px">
+          <h3 style="font-size:0.95rem;margin-bottom:6px">🧪 Test with Sample Texts</h3>
+          <p style="font-size:0.78rem;margin-bottom:14px">Load a demo text to test the analysis engine:</p>
+
+          <button class="sample-text-btn" id="sample-original" type="button">
+            <div class="sample-label">🟢 Original Content <span class="badge badge-success" style="font-size:0.65rem">Low Risk</span></div>
+            <div style="font-size:0.75rem;color:var(--text-muted)">Well-written, original academic essay</div>
+          </button>
+
+          <button class="sample-text-btn" id="sample-mixed" type="button">
+            <div class="sample-label">🟡 Mixed Content <span class="badge badge-warning" style="font-size:0.65rem">Medium Risk</span></div>
+            <div style="font-size:0.75rem;color:var(--text-muted)">Partly original, partly copied definitions</div>
+          </button>
+
+          <button class="sample-text-btn" id="sample-copied" type="button">
+            <div class="sample-label">🔴 Copied Content <span class="badge badge-danger" style="font-size:0.65rem">High Risk</span></div>
+            <div style="font-size:0.75rem;color:var(--text-muted)">Heavy use of textbook phrases & definitions</div>
+          </button>
+        </div>
+
+        <!-- Analysis info -->
+        <div class="card" style="margin-bottom:20px">
+          <h3 style="font-size:0.95rem;margin-bottom:12px">⚙️ What Gets Analyzed</h3>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:10px">
+            <li style="font-size:0.82rem;color:var(--text-secondary);display:flex;align-items:flex-start;gap:8px">
+              <span>🔍</span><span><strong>Semantic Similarity</strong> — Detects phrases similar to common academic sources</span>
+            </li>
+            <li style="font-size:0.82rem;color:var(--text-secondary);display:flex;align-items:flex-start;gap:8px">
+              <span>📝</span><span><strong>Writing Consistency</strong> — Analyzes tone, vocabulary, and style across sections</span>
+            </li>
+            <li style="font-size:0.82rem;color:var(--text-secondary);display:flex;align-items:flex-start;gap:8px">
+              <span>🔁</span><span><strong>Repetitive Phrases</strong> — Identifies overused tri-grams and patterns</span>
+            </li>
+            <li style="font-size:0.82rem;color:var(--text-secondary);display:flex;align-items:flex-start;gap:8px">
+              <span>📊</span><span><strong>Section Scoring</strong> — Per-section originality breakdown</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Risk thresholds -->
+        <div class="card card-sm">
+          <h3 style="font-size:0.95rem;margin-bottom:12px">⚖️ Risk Thresholds</h3>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px;font-size:0.82rem">
+              <span class="badge badge-danger">High Risk</span>
+              <span style="color:var(--text-muted)">Similarity &gt; 70%</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:0.82rem">
+              <span class="badge badge-warning">Medium Risk</span>
+              <span style="color:var(--text-muted)">Similarity 40–70%</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:0.82rem">
+              <span class="badge badge-success">Low Risk</span>
+              <span style="color:var(--text-muted)">Similarity &lt; 40%</span>
+            </div>
+          </div>
+          <div class="divider" style="margin:12px 0"></div>
+          <p style="font-size:0.75rem;color:var(--text-muted)">⚠️ AI-assisted analysis only. Always apply human review before making academic decisions.</p>
+        </div>
+
+        <!-- Batch queue -->
+        <div class="card card-sm" style="margin-top:20px">
+          <h3 style="font-size:0.95rem;margin-bottom:8px">📦 Batch Queue</h3>
+          <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:12px">Items queued for batch processing:</p>
+          <div id="batch-queue-list" style="font-size:0.82rem;color:var(--text-muted)">Queue is empty.</div>
+          <button class="btn btn-outline btn-sm" id="process-batch-btn" style="margin-top:12px;width:100%;display:none">
+            ▶ Process Batch Queue
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ══════════════ TOAST ══════════════ -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ══════════════ SCRIPTS ══════════════ -->
+<script type="module">
+  import { Storage } from './js/storage.js';
+  import { analyzeSubmission } from './js/analyzer.js';
+
+  /* ── Sample texts ──────────────────────────────── */
+  const SAMPLES = {
+    original: {
+      name: 'Priya Sharma', id: 'CS2024001', course: 'Research Methods',
+      title: 'The Role of Metacognition in Learning Outcomes',
+      text: `Metacognition, broadly understood as the capacity to think about one's own thinking, has emerged as one of the most compelling areas of inquiry in educational psychology. Unlike rote learning strategies that focus on content acquisition, metacognitive approaches invite students to become active architects of their own learning processes.
+
+In my experience tutoring undergraduate students, I have observed that those who regularly pause to evaluate their comprehension—asking themselves whether they truly understand a concept or merely recognize it—consistently outperform peers who proceed without such reflective checkpoints. This pattern aligns with findings from educational research, though the mechanisms underlying the relationship between metacognitive awareness and academic performance remain an active area of debate.
+
+The framework I wish to explore in this essay centers on three interrelated metacognitive components: planning, monitoring, and evaluation. Planning involves the deliberate selection of strategies before engaging with a learning task. Monitoring refers to the ongoing assessment of progress during the task itself. Evaluation captures the retrospective analysis that follows task completion.
+
+What makes these components particularly interesting is that they are not linear. Effective learners move fluidly among them, adapting their approach based on feedback from the environment and their own internal signals of confusion or clarity. Consider a student preparing for a comprehensive examination: she might begin by outlining the main themes (planning), realize partway through her review that she has been passively re-reading rather than actively recalling (monitoring), and conclude by identifying the conceptual gaps that require additional attention (evaluation).
+
+The pedagogical implications of this understanding are substantial. If metacognition is a learnable skill rather than a fixed trait, then teachers and curriculum designers bear a responsibility to create conditions in which metacognitive development is explicitly fostered. Structured reflection activities, learning journals, and self-assessment rubrics represent promising tools in this endeavor, though their effectiveness ultimately depends on the degree to which students internalize the reflective habits they are designed to cultivate.`
+    },
+    mixed: {
+      name: 'Arjun Mehta', id: 'CS2024002', course: 'Data Science 101',
+      title: 'Overview of Machine Learning Techniques',
+      text: `Machine learning is a subset of artificial intelligence that enables systems to learn and improve from experience without being explicitly programmed. Machine learning focuses on developing computer programs that can access data and use it to learn for themselves.
+
+The study of machine learning has grown significantly over the past two decades, driven by the exponential increase in computational power and data availability. Today, machine learning algorithms are deployed across industries—from healthcare diagnostics to financial fraud detection—making it one of the most impactful technologies of our time.
+
+In my own analysis, I believe the most transformative aspect of modern machine learning is not the algorithms themselves but the infrastructure that supports them. Cloud computing platforms, distributed data pipelines, and GPU-accelerated training have democratized access to capabilities that were once the exclusive domain of research laboratories and large technology companies. A student with a laptop and an internet connection can now train models that would have required a supercomputer a decade ago.
+
+There are several types of machine learning algorithms that are widely used in practice. Supervised learning involves training a model on labeled data, where each input is paired with the correct output. The model learns to map inputs to outputs and can then generalize to new, unseen data. Common supervised learning algorithms include linear regression for continuous outputs and logistic regression for classification tasks.
+
+Unsupervised learning, by contrast, does not rely on labeled data. Instead, the algorithm attempts to discover underlying patterns or groupings within the data itself. Clustering algorithms such as k-means seek to partition data points into coherent groups based on similarity metrics. Dimensionality reduction techniques like principal component analysis help reveal the latent structure of high-dimensional datasets.
+
+I find reinforcement learning to be perhaps the most conceptually elegant of these paradigms. An agent learns to navigate an environment by receiving rewards for desirable actions and penalties for undesirable ones, gradually developing strategies that maximize cumulative reward. The success of reinforcement learning in complex games like Chess and Go has captured widespread public imagination and sparked renewed interest in the foundations of decision-making under uncertainty.`
+    },
+    copied: {
+      name: 'Sneha Patel', id: 'CS2024003', course: 'Ethics in AI',
+      title: 'Introduction to Artificial Intelligence',
+      text: `Artificial intelligence (AI) is the simulation of human intelligence processes by computer systems. AI refers to the simulation of human intelligence in machines that are programmed to think like humans and mimic their actions. The term may also be applied to any machine that exhibits traits associated with a human mind such as learning and problem-solving.
+
+Machine learning is a type of artificial intelligence that allows software applications to become more accurate at predicting outcomes without being explicitly programmed to do so. Machine learning algorithms use historical data as input to predict new output values.
+
+Deep learning is a subset of machine learning that is essentially a neural network with three or more layers. These neural networks attempt to simulate the behavior of the human brain. Deep learning is part of a broader family of machine learning methods based on artificial neural networks with representation learning.
+
+Neural networks are computational models inspired by the human brain. A neural network is a series of algorithms that endeavors to recognize underlying relationships in a set of data through a process that mimics the way the human brain operates. Neural networks can adapt to changing input so the network generates the best possible result without needing to redesign the output criteria.
+
+Natural language processing (NLP) is a subfield of linguistics, computer science, and artificial intelligence concerned with the interactions between computers and human language, in particular how to program computers to process and analyze large amounts of natural language data. Natural language processing refers to the branch of computer science—and more specifically, the branch of artificial intelligence or AI—concerned with giving computers the ability to understand text and spoken words in much the same way human beings can.
+
+Computer vision is an interdisciplinary scientific field that deals with how computers can gain high-level understanding from digital images or videos. Computer vision is a field of artificial intelligence that trains computers to interpret and understand the visual world. Using digital images from cameras and videos and deep learning models, machines can accurately identify and classify objects and then react to what they see.`
+    }
+  };
+
+  /* ── DOM refs ──────────────────────────────────── */
+  const form        = document.getElementById('submission-form');
+  const textarea    = document.getElementById('submission-text');
+  const wordCount   = document.getElementById('word-count-display');
+  const charCounter = document.getElementById('char-counter');
+  const wordBadge   = document.getElementById('word-count-badge');
+  const submitBtn   = document.getElementById('submit-btn');
+  const submitHint  = document.getElementById('submit-hint');
+  const clearBtn    = document.getElementById('clear-btn');
+  const overlay     = document.getElementById('analysis-overlay');
+
+  /* ── Word / char counter ───────────────────────── */
+  function updateCounts() {
+    const txt   = textarea.value;
+    const words = txt.trim().split(/\s+/).filter(Boolean).length;
+    const chars = txt.length;
+
+    wordCount.textContent = `${words} word${words !== 1 ? 's' : ''}`;
+    charCounter.textContent = `${chars.toLocaleString()} / 10,000 characters`;
+
+    charCounter.className = 'char-counter' + (chars > 9000 ? ' danger' : chars > 7000 ? ' warn' : '');
+    wordBadge.style.borderColor = words >= 100 ? 'var(--success)' : 'var(--border)';
+
+    validateForm();
+    detectSections(txt);
+  }
+
+  /* ── Section detector ──────────────────────────── */
+  function detectSections(txt) {
+    const detector = document.getElementById('section-detector');
+    const tags     = document.getElementById('section-tags');
+    const headings = [];
+    txt.split('\n').forEach(line => {
+      if (line.trim().length > 3 && line.trim().length < 60 &&
+          (line.match(/^\d+\./) || line.match(/^[A-Z][^a-z]*$/) || line.match(/^#{1,3}\s/))) {
+        headings.push(line.trim().replace(/^#+\s/, ''));
+      }
+    });
+    if (headings.length) {
+      detector.style.display = '';
+      tags.innerHTML = headings.slice(0, 8).map(h =>
+        `<span class="badge badge-muted" style="font-size:0.72rem">${h}</span>`
+      ).join('');
+    } else {
+      detector.style.display = 'none';
+    }
+  }
+
+  /* ── Form validation ───────────────────────────── */
+  function validateForm() {
+    const nameOk  = document.getElementById('student-name').value.trim().length > 1;
+    const courseOk = document.getElementById('course-name').value.trim().length > 1;
+    const titleOk  = document.getElementById('assignment-title').value.trim().length > 1;
+    const words    = textarea.value.trim().split(/\s+/).filter(Boolean).length;
+    const textOk   = words >= 100;
+
+    const allOk = nameOk && courseOk && titleOk && textOk;
+    submitBtn.disabled = !allOk;
+    submitHint.textContent = !textOk
+      ? `Paste at least 100 words (current: ${words})`
+      : !nameOk ? 'Enter your full name.'
+      : !courseOk ? 'Enter course name.'
+      : !titleOk ? 'Enter assignment title.'
+      : 'Ready to analyze!';
+    submitHint.style.color = allOk ? 'var(--success)' : 'var(--text-muted)';
+
+    // Step indicator
+    document.getElementById('step-2').className = 'step-item' + (textOk ? ' done' : textOk === false && words > 0 ? ' active' : '');
+    document.getElementById('step-3').className = 'step-item' + (allOk ? ' active' : '');
+  }
+
+  /* ── Sample text loader ────────────────────────── */
+  function loadSample(key) {
+    const s = SAMPLES[key];
+    document.getElementById('student-name').value     = s.name;
+    document.getElementById('student-id').value       = s.id;
+    document.getElementById('course-name').value      = s.course;
+    document.getElementById('assignment-title').value = s.title;
+    textarea.value = s.text;
+    updateCounts();
+    textarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    showToast(`Loaded "${s.title}" sample`, 'info');
+  }
+
+  document.getElementById('sample-original').addEventListener('click', () => loadSample('original'));
+  document.getElementById('sample-mixed').addEventListener('click',    () => loadSample('mixed'));
+  document.getElementById('sample-copied').addEventListener('click',   () => loadSample('copied'));
+
+  /* ── Clear form ────────────────────────────────── */
+  clearBtn.addEventListener('click', () => {
+    form.reset();
+    updateCounts();
+    document.getElementById('section-detector').style.display = 'none';
+    document.getElementById('form-error').style.display = 'none';
+    ['step-2','step-3'].forEach(id => { document.getElementById(id).className = 'step-item'; });
+  });
+
+  /* ── Analysis progress stepper ─────────────────── */
+  function setAnalysisStep(step, msg) {
+    document.getElementById('analysis-current-msg').textContent = msg;
+    document.querySelectorAll('.analysis-step-item').forEach(el => {
+      const s = parseInt(el.dataset.step);
+      el.className = 'analysis-step-item' + (s < step ? ' done' : s === step ? ' active' : '');
+    });
+  }
+
+  /* ── Submit handler ────────────────────────────── */
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (submitBtn.disabled) return;
+
+    const submission = {
+      studentName:     document.getElementById('student-name').value.trim(),
+      studentId:       document.getElementById('student-id').value.trim(),
+      course:          document.getElementById('course-name').value.trim(),
+      assignmentTitle: document.getElementById('assignment-title').value.trim(),
+      submissionText:  textarea.value.trim(),
+    };
+
+    // Save to storage
+    const record = Storage.save(submission);
+
+    // Show overlay
+    overlay.classList.add('show');
+    submitBtn.disabled = true;
+
+    try {
+      const result = await analyzeSubmission(
+        submission.submissionText,
+        (step, msg) => setAnalysisStep(step, msg)
+      );
+
+      // Store results
+      Storage.updateAnalysis(record.id, result);
+
+      // Brief completion pause
+      setAnalysisStep(7, '✅ Analysis complete! Redirecting to report…');
+      await delay(800);
+      overlay.classList.remove('show');
+
+      // Navigate to results
+      window.location.href = `results.html?id=${record.id}`;
+
+    } catch (err) {
+      overlay.classList.remove('show');
+      submitBtn.disabled = false;
+      const errDiv = document.getElementById('form-error');
+      document.getElementById('form-error-msg').textContent = err.message || 'Analysis failed. Please try again.';
+      errDiv.style.display = 'flex';
+      showToast('Analysis failed: ' + err.message, 'error');
+    }
+  });
+
+  /* ── Textarea live update ──────────────────────── */
+  textarea.addEventListener('input', updateCounts);
+  ['student-name','course-name','assignment-title'].forEach(id => {
+    document.getElementById(id).addEventListener('input', validateForm);
+  });
+
+  /* ── Batch queue display ───────────────────────── */
+  function updateBatchQueue() {
+    const q   = Storage.getQueue();
+    const div = document.getElementById('batch-queue-list');
+    const btn = document.getElementById('process-batch-btn');
+    if (!q.length) {
+      div.textContent = 'Queue is empty.';
+      btn.style.display = 'none';
+    } else {
+      div.innerHTML = q.map((id, i) => `<div style="padding:4px 0;border-bottom:1px solid var(--border)">#${i+1}: <code style="font-size:0.75rem">${id}</code></div>`).join('');
+      btn.style.display = '';
+    }
+  }
+
+  /* ── Toast ─────────────────────────────────────── */
+  window.showToast = function (msg, type = 'info') {
+    const tc = document.getElementById('toast-container');
+    const t  = document.createElement('div');
+    t.className = `toast ${type}`;
+    const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+    t.innerHTML = `<span>${icons[type] || 'ℹ️'}</span><span>${msg}</span>`;
+    tc.appendChild(t);
+    setTimeout(() => t.remove(), 4000);
+  };
+
+  function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  /* ── Init ──────────────────────────────────────── */
+  updateCounts();
+  updateBatchQueue();
+</script>
+</body>
+</html>
